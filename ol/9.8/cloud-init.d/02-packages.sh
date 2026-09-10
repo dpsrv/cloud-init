@@ -20,7 +20,8 @@ dnf install -y \
 	nload \
 	unzip \
 	swaks \
-	httpd-tools
+	httpd-tools \
+	sysbench
 
 systemctl enable --now crond
 
