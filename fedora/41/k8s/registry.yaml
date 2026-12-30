@@ -18,6 +18,9 @@ spec:
       labels:
         app: registry
     spec:
+      # The node init.sh labels: pushes go to its localhost:5000
+      nodeSelector:
+        local-registry: 'true'
       hostNetwork: true
       containers:
       - name: registry
