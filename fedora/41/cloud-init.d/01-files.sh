@@ -7,6 +7,9 @@ while read source; do
 	cp $source $target
 done < <( find files -type f )
 
+# Apply the copied sysctl.d settings now, not only after a reboot
+sysctl --system
+
 # Copy to root
 while read file; do
 	dest=~root/${file#$HOME/}
