@@ -3,33 +3,46 @@ kind: Namespace
 metadata:
   name: nfs
 ---
-apiVersion: v1
-kind: Pod
+# A Deployment, not a bare Pod: a bare Pod that ends (a node shutdown marks it Failed,
+# an eviction, the node re-registering) is never recreated, and nfs-server.nfs stops resolving
+apiVersion: apps/v1
+kind: Deployment
 metadata:
   namespace: nfs
   name: nfs-server
   labels:
     app: nfs-server
 spec:
-  nodeSelector:
-    local-registry: 'true'
-  containers:
-    - name: nfs
-      image: itsthenetwork/nfs-server-alpine:latest
-      securityContext:
-        privileged: true
-      env:
-        - name: SHARED_DIRECTORY
-          value: /exports
-      volumeMounts:
-        - mountPath: /exports
-          name: export-volume
-  volumes:
-    - name: export-volume
-      hostPath:
-        path: /mnt/nfs-share     # path on the node
-        type: DirectoryOrCreate
-  #hostNetwork: true
+  replicas: 1
+  strategy:
+    type: Recreate # one server on the hostPath at a time
+  selector:
+    matchLabels:
+      app: nfs-server
+  template:
+    metadata:
+      labels:
+        app: nfs-server
+    spec:
+      nodeSelector:
+        local-registry: 'true'
+      containers:
+        - name: nfs
+          image: itsthenetwork/nfs-server-alpine:latest
+          securityContext:
+            privileged: true
+          env:
+            - name: SHARED_DIRECTORY
+              value: /exports
+          volumeMounts:
+            - mountPath: /exports
+              name: export-volume
+      volumes:
+        - name: export-volume
+          hostPath:
+            path: /mnt/nfs-share     # path on the node
+            type: DirectoryOrCreate
+      #hostNetwork: true
 ---
 apiVersion: v1
 kind: Service
