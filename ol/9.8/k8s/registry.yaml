@@ -10,6 +10,9 @@ metadata:
   namespace: registry
 spec:
   replicas: 1
+  # One node, one port (hostNetwork :5000): the old pod goes before the new starts
+  strategy:
+    type: Recreate
   selector:
     matchLabels:
       app: registry
