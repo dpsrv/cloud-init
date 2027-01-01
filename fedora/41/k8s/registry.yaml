@@ -25,6 +25,11 @@ spec:
       containers:
       - name: registry
         image: registry:2
+        # Loopback only: hostNetwork lets this node (docker push, k3s pulls)
+        # reach it on localhost:5000; nothing off the node can
+        env:
+        - name: REGISTRY_HTTP_ADDR
+          value: 127.0.0.1:5000
         ports:
         - containerPort: 5000
 ---
